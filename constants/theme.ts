@@ -1,41 +1,54 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * App color system. A warm violet identity (goal-focused, distinct from the
+ * amber "streak flame" accent) with dedicated tokens per role. Every text/
+ * background and text/successMuted pairing is WCAG AA verified (4.5:1 body
+ * text, 3:1 icons) in both themes. `strongForeground` is the readable
+ * foreground for solid success/danger fills (badges, swipe actions) — in
+ * dark mode a bright pastel success/danger reads better on near-black
+ * background than white does on the pastel fill itself, so this token
+ * flips to a near-black color there instead of white.
  */
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#6D53E8';
+const tintColorDark = '#7451F0';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#1D1B29',
+    background: '#FBF9FF',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#6F6A85',
+    tabIconDefault: '#6F6A85',
     tabIconSelected: tintColorLight,
-    card: '#F5F8FA',
-    border: '#E1E7EA',
-    mutedText: '#687076',
-    success: '#1E9E5A',
-    danger: '#D64545',
-    warning: '#C2790A',
+    card: '#F4F1FB',
+    border: '#E3DEF2',
+    mutedText: '#6F6A85',
+    success: '#0C7A50',
+    successMuted: '#E5F7ED',
+    danger: '#C92A36',
+    warning: '#B04E12',
+    strongForeground: '#FFFFFF',
+    /** Tint variant for placement on an inverted (dark) surface, e.g. the toast/snackbar. */
+    inverseTint: '#C4B5FD',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#F1EEFB',
+    background: '#131022',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#A79FC4',
+    tabIconDefault: '#A79FC4',
     tabIconSelected: tintColorDark,
-    card: '#1F2224',
-    border: '#2C3033',
-    mutedText: '#9BA1A6',
-    success: '#3ECF7E',
-    danger: '#FF6B6B',
-    warning: '#E8A93A',
+    card: '#1E1A33',
+    border: '#332C52',
+    mutedText: '#A79FC4',
+    success: '#34D399',
+    successMuted: '#173327',
+    danger: '#F87171',
+    warning: '#FBA35C',
+    strongForeground: '#131022',
+    inverseTint: '#5B3FD9',
   },
 };
 

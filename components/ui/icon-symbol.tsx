@@ -6,7 +6,7 @@ import { ComponentProps } from 'react';
 import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
 
 type IconMapping = Record<SymbolViewProps['name'], ComponentProps<typeof MaterialIcons>['name']>;
-type IconSymbolName = keyof typeof MAPPING;
+export type IconSymbolName = keyof typeof MAPPING;
 
 /**
  * Add your SF Symbols to Material Icons mappings here.
@@ -33,6 +33,16 @@ const MAPPING = {
   'flame.fill': 'local-fire-department',
   'trophy.fill': 'emoji-events',
   'tray.fill': 'inbox',
+  'flag.fill': 'flag',
+  'chart.bar.fill': 'bar-chart',
+  'gearshape.fill': 'settings',
+  'line.3.horizontal.decrease.circle': 'filter-list',
+  'arrow.up.arrow.down': 'swap-vert',
+  magnifyingglass: 'search',
+  'square.and.arrow.up': 'share',
+  'quote.bubble.fill': 'format-quote',
+  'hand.draw.fill': 'swipe',
+  'sun.max.fill': 'wb-sunny',
 } as IconMapping;
 
 /**

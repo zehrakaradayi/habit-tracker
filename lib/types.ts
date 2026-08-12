@@ -1,3 +1,5 @@
+import { Priority } from './priority';
+
 export type GoalStatus = 'active' | 'completed';
 
 export interface Goal {
@@ -17,6 +19,9 @@ export interface Goal {
   completedAt: string | null;
   /** YYYY-MM-DD local day key the goal was completed on, used to keep streak counts consistent on undo */
   completedDateKey: string | null;
+  priority: Priority;
+  /** id from lib/categories.ts, or null for uncategorized */
+  category: string | null;
 }
 
 export interface GoalInput {
@@ -24,6 +29,8 @@ export interface GoalInput {
   description: string | null;
   deadline: string;
   reminderDaysBefore: number | null;
+  priority: Priority;
+  category: string | null;
 }
 
 /** Number of goals completed on a given local day, keyed by YYYY-MM-DD */
@@ -32,4 +39,18 @@ export type StreakStore = Record<string, number>;
 export interface StreakSummary {
   currentStreak: number;
   bestStreak: number;
+}
+
+export interface EveningReminderSettings {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+}
+
+export interface QuietHoursSettings {
+  enabled: boolean;
+  startHour: number;
+  startMinute: number;
+  endHour: number;
+  endMinute: number;
 }

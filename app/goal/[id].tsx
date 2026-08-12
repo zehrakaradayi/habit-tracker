@@ -18,7 +18,19 @@ import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
 import { useGoals } from '@/context/goals-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { CATEGORIES } from '@/lib/categories';
 import { formatDate, formatTime } from '@/lib/date';
+import { Priority, PRIORITIES } from '@/lib/priority';
+import { GoalInput } from '@/lib/types';
+
+function FieldMessage({ text, color }: { text: string; color: string }) {
+  return (
+    <View style={styles.fieldMessage}>
+      <IconSymbol name="exclamationmark.triangle.fill" size={13} color={color} />
+      <ThemedText style={[styles.error, { color }]}>{text}</ThemedText>
+    </View>
+  );
+}
 
 function defaultDeadline(): Date {
   const d = new Date();
@@ -29,20 +41,22 @@ function defaultDeadline(): Date {
 
 export default function GoalFormScreen() {
   const theme = Colors[useColorScheme() ?? 'light'];
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, title: prefillTitle } = useLocalSearchParams<{ id: string; title?: string }>();
   const { goals, addGoal, updateGoal, permissionState, requestNotificationPermission, isReminderInPast } =
     useGoals();
 
   const existing = useMemo(() => goals.find((g) => g.id === id), [goals, id]);
   const isEdit = !!existing;
 
-  const [title, setTitle] = useState(existing?.title ?? '');
+  const [title, setTitle] = useState(existing?.title ?? prefillTitle ?? '');
   const [description, setDescription] = useState(existing?.description ?? '');
   const [deadline, setDeadline] = useState<Date>(
     existing ? new Date(existing.deadline) : defaultDeadline()
   );
   const [reminderEnabled, setReminderEnabled] = useState(existing?.reminderDaysBefore != null);
   const [reminderDays, setReminderDays] = useState(existing?.reminderDaysBefore ?? 1);
+  const [priority, setPriority] = useState<Priority>(existing?.priority ?? 'medium');
+  const [category, setCategory] = useState<string | null>(existing?.category ?? null);
   const [showPicker, setShowPicker] = useState<'date' | 'time' | null>(null);
   const [errors, setErrors] = useState<{ title?: string; deadline?: string; reminder?: string }>({});
   const [permissionWarning, setPermissionWarning] = useState(false);
@@ -83,11 +97,13 @@ export default function GoalFormScreen() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const input = {
+    const input: GoalInput = {
       title: title.trim(),
       description: description.trim() || null,
       deadline: deadline.toISOString(),
       reminderDaysBefore: reminderEnabled ? reminderDays : null,
+      priority,
+      category,
     };
 
     if (isEdit) {
@@ -109,7 +125,11 @@ export default function GoalFormScreen() {
             <ThemedText type="title" style={styles.headerTitle}>
               {isEdit ? 'Hedefi Düzenle' : 'Yeni Hedef'}
             </ThemedText>
-            <Pressable onPress={() => router.back()} hitSlop={8}>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Kapat">
               <IconSymbol name="xmark" size={22} color={theme.mutedText} />
             </Pressable>
           </View>
@@ -123,9 +143,7 @@ export default function GoalFormScreen() {
               placeholderTextColor={theme.mutedText}
               style={[styles.input, { borderColor: errors.title ? theme.danger : theme.border, color: theme.text }]}
             />
-            {!!errors.title && (
-              <ThemedText style={[styles.error, { color: theme.danger }]}>{errors.title}</ThemedText>
-            )}
+            {!!errors.title && <FieldMessage text={errors.title} color={theme.danger} />}
           </View>
 
           <View style={styles.field}>
@@ -145,19 +163,21 @@ export default function GoalFormScreen() {
             <View style={styles.row}>
               <Pressable
                 onPress={() => setShowPicker('date')}
-                style={[styles.chip, { borderColor: errors.deadline ? theme.danger : theme.border }]}>
+                style={[styles.chip, { borderColor: errors.deadline ? theme.danger : theme.border }]}
+                accessibilityRole="button"
+                accessibilityLabel={`Bitiş tarihi: ${formatDate(deadline.toISOString())}`}>
                 <IconSymbol name="calendar" size={16} color={theme.tint} />
                 <ThemedText>{formatDate(deadline.toISOString())}</ThemedText>
               </Pressable>
               <Pressable
                 onPress={() => setShowPicker('time')}
-                style={[styles.chip, { borderColor: errors.deadline ? theme.danger : theme.border }]}>
+                style={[styles.chip, { borderColor: errors.deadline ? theme.danger : theme.border }]}
+                accessibilityRole="button"
+                accessibilityLabel={`Bitiş saati: ${formatTime(deadline.toISOString())}`}>
                 <ThemedText>{formatTime(deadline.toISOString())}</ThemedText>
               </Pressable>
             </View>
-            {!!errors.deadline && (
-              <ThemedText style={[styles.error, { color: theme.danger }]}>{errors.deadline}</ThemedText>
-            )}
+            {!!errors.deadline && <FieldMessage text={errors.deadline} color={theme.danger} />}
             {showPicker === 'date' && (
               <DateTimePicker
                 value={deadline}
@@ -185,14 +205,20 @@ export default function GoalFormScreen() {
           <View style={styles.field}>
             <View style={styles.row}>
               <ThemedText style={styles.label}>Hatırlatma</ThemedText>
-              <Switch value={reminderEnabled} onValueChange={handleToggleReminder} />
+              <Switch
+                value={reminderEnabled}
+                onValueChange={handleToggleReminder}
+                accessibilityLabel="Hatırlatma"
+              />
             </View>
             {reminderEnabled && (
               <>
                 <View style={[styles.row, styles.stepperRow]}>
                   <Pressable
                     onPress={() => setReminderDays((d) => Math.max(0, d - 1))}
-                    style={[styles.stepperButton, { borderColor: theme.border }]}>
+                    style={[styles.stepperButton, { borderColor: theme.border }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Hatırlatma gününü azalt">
                     <ThemedText type="defaultSemiBold">−</ThemedText>
                   </Pressable>
                   <ThemedText style={styles.stepperValue}>
@@ -200,20 +226,75 @@ export default function GoalFormScreen() {
                   </ThemedText>
                   <Pressable
                     onPress={() => setReminderDays((d) => Math.min(30, d + 1))}
-                    style={[styles.stepperButton, { borderColor: theme.border }]}>
+                    style={[styles.stepperButton, { borderColor: theme.border }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Hatırlatma gününü artır">
                     <ThemedText type="defaultSemiBold">+</ThemedText>
                   </Pressable>
                 </View>
-                {!!errors.reminder && (
-                  <ThemedText style={[styles.error, { color: theme.danger }]}>{errors.reminder}</ThemedText>
-                )}
+                {!!errors.reminder && <FieldMessage text={errors.reminder} color={theme.danger} />}
                 {permissionWarning && (
-                  <ThemedText style={[styles.error, { color: theme.warning }]}>
-                    Bildirim izni verilmedi. Ayarlar&apos;dan izin verene kadar hatırlatma gönderilmeyecek.
-                  </ThemedText>
+                  <FieldMessage
+                    text="Bildirim izni verilmedi. Ayarlar'dan izin verene kadar hatırlatma gönderilmeyecek."
+                    color={theme.warning}
+                  />
                 )}
               </>
             )}
+          </View>
+
+          <View style={styles.field}>
+            <ThemedText style={styles.label}>Öncelik</ThemedText>
+            <View style={styles.chipsRow}>
+              {PRIORITIES.map((p) => {
+                const selected = priority === p.id;
+                return (
+                  <Pressable
+                    key={p.id}
+                    onPress={() => setPriority(p.id)}
+                    style={[
+                      styles.pill,
+                      { borderColor: theme.border },
+                      selected && { backgroundColor: theme.tint, borderColor: theme.tint },
+                    ]}>
+                    <ThemedText style={selected ? styles.pillTextSelected : undefined}>{p.label}</ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={styles.field}>
+            <ThemedText style={styles.label}>Kategori (opsiyonel)</ThemedText>
+            <View style={styles.chipsRow}>
+              <Pressable
+                onPress={() => setCategory(null)}
+                style={[
+                  styles.pill,
+                  { borderColor: theme.border },
+                  category === null && { backgroundColor: theme.tint, borderColor: theme.tint },
+                ]}>
+                <ThemedText style={category === null ? styles.pillTextSelected : undefined}>Yok</ThemedText>
+              </Pressable>
+              {CATEGORIES.map((c) => {
+                const selected = category === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => setCategory(c.id)}
+                    style={[
+                      styles.pill,
+                      { borderColor: selected ? c.color : theme.border },
+                      selected && { backgroundColor: c.color + '22' },
+                    ]}>
+                    <View style={[styles.categoryDot, { backgroundColor: c.color }]} />
+                    <ThemedText style={selected ? { color: c.color, fontWeight: '700' } : undefined}>
+                      {c.label}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
 
           <Pressable onPress={handleSave} style={[styles.saveButton, { backgroundColor: theme.tint }]}>
@@ -274,6 +355,12 @@ const styles = StyleSheet.create({
   },
   error: {
     fontSize: 12,
+    flexShrink: 1,
+  },
+  fieldMessage: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
   },
   doneButton: {
     alignSelf: 'flex-end',
@@ -292,6 +379,29 @@ const styles = StyleSheet.create({
   },
   stepperValue: {
     minWidth: 100,
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  pillTextSelected: {
+    color: '#fff',
+    fontWeight: '700',
+  },
+  categoryDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
   },
   saveButton: {
     borderRadius: 12,
