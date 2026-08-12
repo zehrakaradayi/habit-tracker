@@ -18,6 +18,21 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chevron.left': 'chevron-left',
+  plus: 'add',
+  xmark: 'close',
+  'checkmark.circle.fill': 'check-circle',
+  circle: 'radio-button-unchecked',
+  'trash.fill': 'delete',
+  pencil: 'edit',
+  'arrow.uturn.backward': 'undo',
+  'exclamationmark.triangle.fill': 'warning',
+  'bell.fill': 'notifications',
+  'bell.slash.fill': 'notifications-off',
+  calendar: 'event',
+  'flame.fill': 'local-fire-department',
+  'trophy.fill': 'emoji-events',
+  'tray.fill': 'inbox',
 } as IconMapping;
 
 /**

@@ -1,50 +1,96 @@
-# Welcome to your Expo app 👋
+# Habit Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Exposure AI Academy · Project 9 — React Native + Expo habit/goal tracker with local
+notifications and daily streaks. Fully local-first: no backend, no login, no external API.
+All data lives on-device in AsyncStorage.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Goal Management** — create, edit, delete and complete unlimited goals with title,
+  optional description, deadline and an optional "remind me X days before" setting.
+  Active / Overdue / Completed are shown as separate sections with badges.
+- **Deadline Notifications** — `expo-notifications` schedules a local notification at
+  `deadline - X days`. Editing or deleting a goal cancels/reschedules its notification.
+  Completing a goal cancels its pending reminder; undoing completion reschedules it.
+- **Daily Streak** — current & best streak are derived from the set of calendar days that
+  had at least one completed goal, so duplicate same-day completions and undo are handled
+  correctly, and a missed day breaks the streak.
+- **Persistence** — goals, notification IDs and streak data survive app restarts via
+  `@react-native-async-storage/async-storage`.
 
-   ```bash
-   npm install
-   ```
+## Tech stack
 
-2. Start the app
+| Piece         | Library                                          |
+| ------------- | ------------------------------------------------ |
+| Framework     | React Native + Expo (SDK 54)                     |
+| Navigation    | Expo Router                                      |
+| Data          | `@react-native-async-storage/async-storage`      |
+| Notifications | `expo-notifications`                             |
+| Date picker   | `@react-native-community/datetimepicker`         |
 
-   ```bash
-   npx expo start
-   ```
+## Project structure
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/(tabs)/index.tsx   Goals list (Overdue / Active / Completed)
+app/(tabs)/streak.tsx  Current & best streak, total completed
+app/goal/[id].tsx      Create/edit form (id === "new" → create)
+context/goals-context.tsx  Global state: goals, streak, notification permission
+lib/                   types, AsyncStorage access, streak math, notification scheduling
+components/goal/       GoalCard, EmptyState, PermissionBanner
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Setup
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Run (Expo Go, for fast UI/UX + local notification iteration)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+Scan the QR code with Expo Go (Android) or the Camera app (iOS). Notifications work in
+Expo Go for local scheduled notifications.
 
-Join our community of developers creating universal apps.
+## Development build (for full native testing before a real build)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo install expo-dev-client
+npx expo run:android   # requires Android Studio
+npx expo run:ios       # requires Xcode, macOS
+```
+
+## EAS build (installable Android APK / iOS build)
+
+```bash
+npm install -g eas-cli
+eas login
+eas build:configure
+
+# Android preview APK (installable without Play Store / TestFlight)
+eas build -p android --profile preview
+
+# iOS build (requires an Apple Developer account)
+eas build -p ios --profile preview
+```
+
+`eas build:configure` generates `eas.json` with `development` / `preview` / `production`
+profiles — use the `preview` profile for a shareable installable build.
+
+## Testing notes
+
+- Grant notification permission the first time a reminder is enabled on a goal.
+- To verify a real device notification: create a goal with a deadline ~5 minutes out and
+  a reminder set to "same day" (0 days before) — or temporarily set a deadline 1-2 minutes
+  in the future to see the notification arrive.
+- Force-quit and reopen the app to confirm goals, streak and notification IDs persist.
+- Edit a goal's deadline/reminder and confirm the old notification is replaced, not
+  duplicated (check via a second reminder never firing twice).
+- Complete a goal, then use "Geri Al" (undo) to confirm the streak count and reminder are
+  restored correctly.
+- Let a full calendar day pass with no completions and confirm the streak shows as broken
+  the next time the app is opened.
+
+No secrets, API keys or credentials are used anywhere in this project.
